@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>सुविधा केंद्र | G.L.M. College</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background: #f0f2f5; margin: 0; color: #333; }
+        header { background: #004d40; color: white; padding: 25px; text-align: center; border-bottom: 4px solid #ffc107; }
+        .container { max-width: 600px; margin: 20px auto; padding: 15px; }
+        
+        .box { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .box h3 { margin-top: 0; color: #004d40; border-left: 5px solid #ffc107; padding-left: 10px; }
+        
+        /* Buttons */
+        .btn { display: block; background: #00796b; color: white; padding: 14px; text-decoration: none; text-align: center; border-radius: 8px; margin: 10px 0; font-weight: bold; border: none; font-size: 16px; cursor: pointer; }
+        .btn:hover { background: #004d40; }
+        
+        /* Admin Section */
+        #admin-panel { display: none; background: #e8f5e9; border: 2px solid #004d40; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        .admin-input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #aaa; border-radius: 6px; box-sizing: border-box; }
+        .del-btn { background: #ff4444; color: white; padding: 4px 10px; border-radius: 5px; font-size: 12px; cursor: pointer; float: right; margin-top: -35px; }
+
+        /* Social Media Icons */
+        .social-box { display: flex; justify-content: center; gap: 30px; margin-top: 20px; }
+        .social-icon { text-align: center; text-decoration: none; color: #333; }
+        .social-icon img { width: 45px; height: 45px; transition: 0.3s; }
+        .social-icon img:hover { transform: scale(1.1); }
+        .social-icon span { display: block; font-size: 12px; font-weight: bold; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2 style="margin:0;">डिजिटल सुविधा केंद्र</h2>
+    <p style="margin:5px 0 0 0;">G.L.M. कॉलेज, बनमनखी (पूर्णिया)</p>
+</header>
+
+<div class="container">
+
+    <div id="admin-panel">
+        <h3 style="border:none;">🛠️ एडमिन कंट्रोल</h3>
+        
+        <p><b>1. मुख्य सूचना बदलें:</b></p>
+        <input type="text" id="new-notice" class="admin-input" placeholder="नयी सूचना यहाँ लिखें">
+        <button onclick="updateNotice()" class="btn" style="background:#004d40;">सूचना सेव करें</button>
+        
+        <hr>
+        <p><b>2. नया लिंक जोड़ें:</b></p>
+        <input type="text" id="link-name" class="admin-input" placeholder="लिंक का नाम (उदा: Admit Card)">
+        <input type="text" id="link-url" class="admin-input" placeholder="URL/लिंक यहाँ पेस्ट करें">
+        <button onclick="addLink()" class="btn" style="background:#ffc107; color:black;">लिस्ट में जोड़ें</button>
+
+        <hr>
+        <p><b>3. सोशल मीडिया लिंक बदलें:</b></p>
+        <input type="text" id="insta-url" class="admin-input" placeholder="Instagram लिंक">
+        <input type="text" id="tele-url" class="admin-input" placeholder="Telegram लिंक">
+        <button onclick="updateSocial()" class="btn" style="background:#0288d1;">सोशल मीडिया अपडेट करें</button>
+        
+        <button onclick="logoutAdmin()" class="btn" style="background:#555; margin-top:20px;">कंट्रोल बंद करें</button>
+    </div>
+
+    <div class="box">
+        <h3>📢 सूचना बोर्ड</h3>
+        <p id="main-notice" style="font-size: 18px; line-height: 1.5; color: #d32f2f; font-weight: bold;"></p>
+    </div>
+
+    <div class="box">
+        <h3>📂 महत्त्वपूर्ण डाउनलोड और फॉर्म</h3>
+        <div id="links-container"></div>
+    </div>
+
+    <div class="box">
+        <h3>🔗 कॉलेज से जुड़ें</h3>
+        <div class="social-box">
+            <a id="insta-link" href="#" class="social-icon" target="_blank">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" alt="Insta">
+                <span>Instagram</span>
+            </a>
+            <a id="tele-link" href="#" class="social-icon" target="_blank">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Tele">
+                <span>Telegram</span>
+            </a>
+        </div>
+    </div>
+
+    <button id="login-btn" onclick="loginAdmin()" style="background:none; border:none; color:#ccc; cursor:pointer; font-size:10px; margin-top:30px;">Admin</button>
+</div>
+
+<script>
+    // डेटा बेस का जुगाड़
+    let siteData = JSON.parse(localStorage.getItem('jiwach_pro_data')) || {
+        notice: "नया सत्र 2026 में आपका स्वागत है!",
+        insta: "#",
+        tele: "#",
+        links: [
+            {name: "परीक्षा फॉर्म 2026", url: "https://example.com"},
+            {name: "कॉलेज प्रोस्पेक्टस", url: "https://example.com"}
+        ]
+    };
+
+    function renderSite() {
+        document.getElementById('main-notice').innerText = siteData.notice;
+        document.getElementById('insta-link').href = siteData.insta;
+        document.getElementById('tele-link').href = siteData.tele;
+        
+        const container = document.getElementById('links-container');
+        const isAdmin = document.getElementById('admin-panel').style.display === 'block';
+        
+        container.innerHTML = siteData.links.map((link, index) => `
+            <div style="margin-bottom:15px;">
+                <a href="${link.url}" class="btn" target="_blank">${link.name}</a>
+                ${isAdmin ? `<button class="del-btn" onclick="removeLink(${index})">Delete</button>` : ''}
+            </div>
+        `).join('');
+    }
+
+    // एडमिन फंक्शन्स
+    function loginAdmin() {
+        if(prompt("पिन?") === "jiwach123") {
+            document.getElementById('admin-panel').style.display = 'block';
+            document.getElementById('login-btn').style.display = 'none';
+            renderSite();
+        }
+    }
+
+    function logoutAdmin() {
+        document.getElementById('admin-panel').style.display = 'none';
+        document.getElementById('login-btn').style.display = 'block';
+        renderSite();
+    }
+
+    function updateNotice() {
+        siteData.notice = document.getElementById('new-notice').value || siteData.notice;
+        save();
+    }
+
+    function addLink() {
+        const name = document.getElementById('link-name').value;
+        const url = document.getElementById('link-url').value;
+        if(name && url) {
+            siteData.links.push({name: name, url: url});
+            document.getElementById('link-name').value = '';
+            document.getElementById('link-url').value = '';
+            save();
+        }
+    }
+
+    function updateSocial() {
+        siteData.insta = document.getElementById('insta-url').value || siteData.insta;
+        siteData.tele = document.getElementById('tele-url').value || siteData.tele;
+        save();
+    }
+
+    function removeLink(index) {
+        siteData.links.splice(index, 1);
+        save();
+    }
+
+    function save() {
+        localStorage.setItem('jiwach_pro_data', JSON.stringify(siteData));
+        renderSite();
+    }
+
+    renderSite();
+</script>
+
+</body>
+</html>
